@@ -8093,6 +8093,45 @@ uint16_t mode_2Dwavingcell() {
 }
 static const char _data_FX_MODE_2DWAVINGCELL[] PROGMEM = "Waving Cell@!,Blur,Amplitude 1,Amplitude 2,Amplitude 3,,Flow;;!;2;ix=0";
 
+// TwinkleFlash
+//@pyro9
+
+#define TWOFF 0x000000
+
+uint16_t mode_TwinkleFlash() {
+  uint8_t c1;
+  uint8_t c2;
+
+  if(!SEGMENT.check1) {
+    c1 = 85;
+    c2 = 170;
+  } else {
+    c1 = 128;
+    c2 = 255;
+  }
+
+
+  for (unsigned i = 0; i < SEGLEN; i+= SEGMENT.check1 ? 3 : 4) {
+    if(SEGMENT.aux0<6) {
+      SEGMENT.setPixelColor(i,   (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(0, false, false, 0));
+      SEGMENT.setPixelColor(i+1, TWOFF);
+      SEGMENT.setPixelColor(i+2, (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(c2, false, false, 0));
+      if(!SEGMENT.check1)
+        SEGMENT.setPixelColor(i+3, TWOFF);
+    } else {
+      SEGMENT.setPixelColor(i, TWOFF);
+      SEGMENT.setPixelColor(i+1, (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(c1, false, false, 0));
+      SEGMENT.setPixelColor(i+2, TWOFF);
+      if(!SEGMENT.check1)
+        SEGMENT.setPixelColor(i+3, (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(255, false, false, 0));
+    }
+  }
+  SEGMENT.aux0 = (SEGMENT.aux0+1)%12;
+  return 1000*(256-SEGMENT.speed)/(12*128);
+}
+static const char _data_FX_MODE_TWINKLEFLASH[] PROGMEM = "TwinkleFlash@!,!,,,,3 Color;!,!;!;01";
+
+
 #ifndef WLED_DISABLE_PARTICLESYSTEM2D
 
 /*
@@ -11155,6 +11194,7 @@ void WS2812FX::setupEffectData() {
   addEffect(FX_MODE_WAVESINS, &mode_wavesins, _data_FX_MODE_WAVESINS);
   addEffect(FX_MODE_ROCKTAVES, &mode_rocktaves, _data_FX_MODE_ROCKTAVES);
   addEffect(FX_MODE_SHIMMER, &mode_shimmer, _data_FX_MODE_SHIMMER);
+  addEffect(FX_MODE_TWINKLEFLASH, &mode_TwinkleFlash, _data_FX_MODE_TWINKLEFLASH);
 
   // --- 2D  effects ---
 #ifndef WLED_DISABLE_2D
