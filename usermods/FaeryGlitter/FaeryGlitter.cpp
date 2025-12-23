@@ -41,8 +41,8 @@ class FaeryGlitter: public Usermod
         if(enabled && scount) {
           for(i=0; i<10; i++) {
             strip.setPixelColor(sparkle[i], FGWHITE);
-            scount--;  
           }
+          scount--;  
         }
     }
 
