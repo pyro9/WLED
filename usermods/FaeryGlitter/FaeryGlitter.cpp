@@ -94,6 +94,10 @@ class FaeryGlitter: public Usermod
         uiDomString += F(":parseInt(this.value)}});\" oninput=\"updateTrail(this);\" max=255 min=1 type=\"range\" value=");
         uiDomString += sparkleDuration>>2;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
+
+        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += sparkleDuration>>2;
+        uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleDuration:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
 
       infoArr = user.createNestedArray(F("Sparkle Count"));
@@ -104,6 +108,10 @@ class FaeryGlitter: public Usermod
         uiDomString += F(":parseInt(this.value)}});\" oninput=\"updateTrail(this);\" max=16 min=1 type=\"range\" value=");
         uiDomString += sparkleNumber;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
+
+        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += sparkleNumber;
+        uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleNumber:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
 
       infoArr = user.createNestedArray(F("Sparkle Interval"));
@@ -114,7 +122,13 @@ class FaeryGlitter: public Usermod
         uiDomString += F(":parseInt(this.value)}});\" oninput=\"updateTrail(this);\" max=10000 min=100 type=\"range\" value=");
         uiDomString += sparkleInterval;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
+
+        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += sparkleInterval;
+        uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleInterval:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
+
+
 
   }
 
@@ -143,13 +157,13 @@ class FaeryGlitter: public Usermod
           enabled = usermod[FPSTR(_enabled)].as<bool>();
         }
         if (usermod[FPSTR(_duration)].is<int>()) {
-          sparkleDuration = usermod[FPSTR(_duration)].as<int>()<<2;
+          sparkleDuration = max(1, min( 255, usermod[FPSTR(_duration)].as<int>()))<<2;
         }
         if (usermod[FPSTR(_count)].is<int>()) {
-          sparkleNumber = usermod[FPSTR(_count)].as<int>();
+          sparkleNumber = max( 1, min( MAXSPARKLE, usermod[FPSTR(_count)].as<int>() ));
         }
         if (usermod[FPSTR(_interval)].is<int>()) {
-          sparkleInterval = usermod[FPSTR(_interval)].as<int>();
+          sparkleInterval = max(100, min( 10000, usermod[FPSTR(_interval)].as<int>() ));
         }
       }
     }
