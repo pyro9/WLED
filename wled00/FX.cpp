@@ -8102,7 +8102,7 @@ uint16_t mode_TwinkleFlash() {
   uint8_t c1;
   uint8_t c2;
 
-  if(!SEGMENT.check1) {
+  if(!SEGMENT.check2) {
     c1 = 85;
     c2 = 170;
   } else {
@@ -8111,25 +8111,25 @@ uint16_t mode_TwinkleFlash() {
   }
 
 
-  for (unsigned i = 0; i < SEGLEN; i+= SEGMENT.check1 ? 3 : 4) {
+  for (unsigned i = 0; i < SEGLEN; i+= SEGMENT.check2 ? 3 : 4) {
     if(SEGMENT.aux0<6) {
       SEGMENT.setPixelColor(i,   (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(0, false, false, 0));
       SEGMENT.setPixelColor(i+1, TWOFF);
       SEGMENT.setPixelColor(i+2, (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(c2, false, false, 0));
-      if(!SEGMENT.check1)
+      if(!SEGMENT.check2)
         SEGMENT.setPixelColor(i+3, TWOFF);
     } else {
       SEGMENT.setPixelColor(i, TWOFF);
       SEGMENT.setPixelColor(i+1, (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(c1, false, false, 0));
       SEGMENT.setPixelColor(i+2, TWOFF);
-      if(!SEGMENT.check1)
+      if(!SEGMENT.check2)
         SEGMENT.setPixelColor(i+3, (SEGMENT.aux0 & 0x01) ? TWOFF : SEGMENT.color_from_palette(255, false, false, 0));
     }
   }
   SEGMENT.aux0 = (SEGMENT.aux0+1)%12;
   return 1000*(256-SEGMENT.speed)/(12*128);
 }
-static const char _data_FX_MODE_TWINKLEFLASH[] PROGMEM = "TwinkleFlash@!,!,,,,3 Color;!,!;!;01";
+static const char _data_FX_MODE_TWINKLEFLASH[] PROGMEM = "TwinkleFlash@!,!,,,,,3 Color;!,!;!;01";
 
 
 #ifndef WLED_DISABLE_PARTICLESYSTEM2D
