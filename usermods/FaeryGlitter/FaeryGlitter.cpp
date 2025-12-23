@@ -70,7 +70,9 @@ class FaeryGlitter: public Usermod
       JsonObject user = root["u"];
       if (user.isNull()) user = root.createNestedObject("u");
 
-      JsonArray infoArr = user.createNestedArray(FPSTR(_name));
+      JsonArray infoArr = user.createNestedArray(F("================"));
+
+      infoArr = user.createNestedArray(FPSTR(_name));
 
       String uiDomString = F("<button class=\"btn btn-xs\" onclick=\"requestJson({");
         uiDomString += FPSTR(_name);
