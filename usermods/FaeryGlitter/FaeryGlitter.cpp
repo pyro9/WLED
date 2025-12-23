@@ -10,28 +10,35 @@ class FaeryGlitter: public Usermod
     volatile uint16_t sparkle[16];
     uint8_t scount=0;
     unsigned long next;
+    unsigned long nextSparkle;
   public:
     bool enabled=false;
     bool initDone=false;
+    uint8_t SparkleCount=2;
 
     void loop(void) override 
       {
-        int i;
-        int len = strip.getLengthTotal();
+        if(!enabled) return;
+        unsigned long m = millis();
+        if(m<next) return;
 
-        if(millis()<next) return;
+        int i;
 
         DEBUG_PRINT("GLITTER LOOP: sparkles: ");
-        if(enabled) {
+        if(m>=nextSparkle) {
+          int len = strip.getLengthTotal();
+
           for(i=0;i<10;i++) {
             sparkle[i] = hw_random16(len);
             DEBUG_PRINT(sparkle[i]);
             DEBUG_PRINT(", ");
           }
+          nextSparkle = m+1000;
+          scount=1;
         }
         DEBUG_PRINTLN(".");
-        next=millis()+100;
-        scount=1;
+        next= m+10;
+        strip.show();
       }
 
     void handleOverlayDraw(void) override
