@@ -92,11 +92,11 @@ class FaeryGlitter: public Usermod
         uiDomString += F(":{");
         uiDomString += FPSTR(_duration);
         uiDomString += F(":parseInt(this.value)}});\" oninput=\"updateTrail(this);\" max=255 min=1 type=\"range\" value=");
-        uiDomString += sparkleDuration>>2;
+        uiDomString += sparkleDuration;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
 
-        uiDomString += F("<input class=\"xxl\" value=");
-        uiDomString += sparkleDuration>>2;
+        uiDomString += F("<input type=\"number\" step=\"any\" class=\"xxl\" value=");
+        uiDomString += sparkleDuration;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleDuration:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
 
@@ -157,7 +157,7 @@ class FaeryGlitter: public Usermod
           enabled = usermod[FPSTR(_enabled)].as<bool>();
         }
         if (usermod[FPSTR(_duration)].is<int>()) {
-          sparkleDuration = max(1, min( 255, usermod[FPSTR(_duration)].as<int>()))<<2;
+          sparkleDuration = max(1, min( 255, usermod[FPSTR(_duration)].as<int>()));
         }
         if (usermod[FPSTR(_count)].is<int>()) {
           sparkleNumber = max( 1, min( MAXSPARKLE, usermod[FPSTR(_count)].as<int>() ));
@@ -167,7 +167,33 @@ class FaeryGlitter: public Usermod
         }
       }
     }
+
+  void addToConfig(JsonObject& root) override
+    {
+      JsonObject top = root.createNestedObject(FPSTR(_name));
+      top[FPSTR(_enabled)] = enabled;
+      top[FPSTR(_duration)] = sparkleDuration;
+      top[FPSTR(_count)] = sparkleNumber;
+      top[FPSTR(_interval)] = sparkleInterval;
+    }
+
+  bool readFromConfig(JsonObject& root) override
+    {
+      JsonObject top = root[FPSTR(_name)];
+      bool configComplete = !top.isNull();
+      bool oldEnabled = enabled;
+
+      configComplete &= getJsonValue(top[FPSTR(_enabled)], enabled);
+      configComplete &= getJsonValue(top[FPSTR(_duration)], sparkleDuration);
+      configComplete &= getJsonValue(top[FPSTR(_count)], sparkleNumber);
+      configComplete &= getJsonValue(top[FPSTR(_interval)], sparkleInterval);
+
+      return configComplete;
+    }
+
 };
+
+
 
 const char FaeryGlitter::_name[] PROGMEM = "FaeryGlitter";
 const char FaeryGlitter::_enabled[] PROGMEM = "enabled";
