@@ -36,24 +36,20 @@ class FaeryGlitter: public Usermod
 
         int i;
 
-//        DEBUG_PRINT("GLITTER LOOP: sparkles: ");
         if(m>=nextSparkle) {
-//          DEBUG_PRINT(F("GLITTER LOOP, overlays: "));
-//          DEBUG_PRINTLN(debug_overlays);
-//          debug_overlays=0;
           int len = strip.getLengthTotal();
 
           for(i=0;i<sparkleNumber;i++) {
             sparkle[i] = hw_random16(len);
-//            DEBUG_PRINT(sparkle[i]);
-//            DEBUG_PRINT(", ");
           }
+
           nextSparkle = m+sparkleInterval;
           scount=1;
         }
-//        DEBUG_PRINTLN(".");
+
         next= m+sparkleDuration;
-        strip.show();
+        if(threshold || scount)
+          strip.show();
       }
 
     void handleOverlayDraw(void) override
@@ -74,11 +70,11 @@ class FaeryGlitter: public Usermod
         if(threshold) {
           um_data_t *um_data;
           if (UsermodManager::getUMData(&um_data, USERMOD_ID_AUDIOREACTIVE)) {
-              uint16_t *vol = (uint16_t *) um_data->u_data[1];
+              uint16_t *vol = (uint16_t *) um_data->u_data[1];  // volumeRaw
               if( *vol >= threshold) {
                   int len = strip.getLengthTotal();
-                  for(i=0; i<len; i++) {
-                      strip.setPixelColor(i, sparkleColor);
+                  for(i=0; i<len/4; i++) {
+                      strip.setPixelColor(hw_random16(len), sparkleColor);
                   }
               }
           }
@@ -243,6 +239,9 @@ class FaeryGlitter: public Usermod
       top[FPSTR(_duration)] = sparkleDuration;
       top[FPSTR(_count)] = sparkleNumber;
       top[FPSTR(_interval)] = sparkleInterval;
+      top[FPSTR(_color)] = sparkleColor;
+      top[FPSTR(_threshold)] = threshold;
+
     }
 
   bool readFromConfig(JsonObject& root) override
@@ -255,6 +254,8 @@ class FaeryGlitter: public Usermod
       configComplete &= getJsonValue(top[FPSTR(_duration)], sparkleDuration);
       configComplete &= getJsonValue(top[FPSTR(_count)], sparkleNumber);
       configComplete &= getJsonValue(top[FPSTR(_interval)], sparkleInterval);
+      configComplete &= getJsonValue(top[FPSTR(_color)], sparkleColor);
+      configComplete &= getJsonValue(top[FPSTR(_threshold)], threshold);
 
       return configComplete;
     }
