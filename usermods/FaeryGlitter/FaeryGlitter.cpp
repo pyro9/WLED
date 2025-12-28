@@ -12,6 +12,7 @@ class FaeryGlitter: public Usermod
     static const char _count[];
     static const char _interval[];
     static const char _color[];
+    static const char _threshold[];
 
     uint16_t sparkle[MAXSPARKLE];
     uint8_t sparkleNumber=10;
@@ -20,6 +21,8 @@ class FaeryGlitter: public Usermod
     unsigned long next;
     uint16_t sparkleInterval=1000;
     unsigned long nextSparkle;
+    uint16_t threshold = 1<<15;
+//   uint16_t debug_overlays=0;
   public:
     uint32_t sparkleColor=0xffffffff;   // default full WRGB white
     bool enabled=false;
@@ -33,8 +36,11 @@ class FaeryGlitter: public Usermod
 
         int i;
 
- //       DEBUG_PRINT("GLITTER LOOP: sparkles: ");
+//        DEBUG_PRINT("GLITTER LOOP: sparkles: ");
         if(m>=nextSparkle) {
+//          DEBUG_PRINT(F("GLITTER LOOP, overlays: "));
+//          DEBUG_PRINTLN(debug_overlays);
+//          debug_overlays=0;
           int len = strip.getLengthTotal();
 
           for(i=0;i<sparkleNumber;i++) {
@@ -54,12 +60,30 @@ class FaeryGlitter: public Usermod
     {
         int i;
 
-        if(enabled && scount) {
+        if(!enabled) return;
+
+        if(scount) {
           for(i=0; i<sparkleNumber; i++) {
             strip.setPixelColor(sparkle[i], sparkleColor);
           }
           scount--;  
         }
+
+//        debug_overlays++;
+
+        if(threshold) {
+          um_data_t *um_data;
+          if (UsermodManager::getUMData(&um_data, USERMOD_ID_AUDIOREACTIVE)) {
+              uint16_t *vol = (uint16_t *) um_data->u_data[1];
+              if( *vol >= threshold) {
+                  int len = strip.getLengthTotal();
+                  for(i=0; i<len; i++) {
+                      strip.setPixelColor(i, sparkleColor);
+                  }
+              }
+          }
+        }
+
     }
 
     void setup(void) override 
@@ -145,6 +169,20 @@ class FaeryGlitter: public Usermod
         uiDomString += F(" />"); //<output class=\"sliderbubble\"></output>
       infoArr.add(uiDomString);
 
+        infoArr = user.createNestedArray(F("Sparkle Threshold"));
+        uiDomString = F("<div class=\"slider\"><div class=\"sliderwrap il\"><input class=\"noslide\" onchange=\"requestJson({");
+        uiDomString += FPSTR(_name);
+        uiDomString += F(":{");
+        uiDomString += FPSTR(_threshold);
+        uiDomString += F(":parseInt(this.value)}});\" oninput=\"updateTrail(this);\" max=10000 min=100 type=\"range\" value=");
+        uiDomString += threshold;
+        uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
+
+        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += threshold;
+        uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{threshold:parseInt(this.value)}})\" />");
+      infoArr.add(uiDomString);
+
   }
 
   void addToJsonState(JsonObject& root) override
@@ -162,6 +200,7 @@ class FaeryGlitter: public Usermod
     usermod["SparkleNumber"] = sparkleNumber;
     usermod["SparkleInterval"] = sparkleInterval;
     usermod["SparkleColor"] = sBuf;
+    usermod["threshold"] = threshold;
 
     DEBUG_PRINTLN(F("Did addToJsonState"));
   }
@@ -190,6 +229,9 @@ class FaeryGlitter: public Usermod
           DEBUG_PRINTLN(tmp);
           DEBUG_PRINTLN(strlen(tmp));
           sparkleColor = strtol(usermod[FPSTR(_color)].as<const char*>()+1, NULL, 16);
+        }
+        if (usermod[FPSTR(_threshold)].is<int>()) {
+          threshold = max(1, min( 1<<15, usermod[FPSTR(_threshold)].as<int>() ));
         }
       }
     }
@@ -227,6 +269,7 @@ const char FaeryGlitter::_duration[] PROGMEM = "sparkleDuration";
 const char FaeryGlitter::_count[] PROGMEM = "sparkleNumber";
 const char FaeryGlitter::_interval[] PROGMEM = "sparkleInterval";
 const char FaeryGlitter::_color[] PROGMEM = "sparkleColor";
+const char FaeryGlitter::_threshold[] PROGMEM = "threshold";
 
 static FaeryGlitter fg_module;
 REGISTER_USERMOD(fg_module);
