@@ -11,6 +11,7 @@ class FaeryGlitter: public Usermod
     static const char _duration[];
     static const char _count[];
     static const char _interval[];
+    static const char _color[];
 
     uint16_t sparkle[MAXSPARKLE];
     uint8_t sparkleNumber=10;
@@ -20,6 +21,7 @@ class FaeryGlitter: public Usermod
     uint16_t sparkleInterval=1000;
     unsigned long nextSparkle;
   public:
+    uint32_t sparkleColor=0xffffffff;   // default full WRGB white
     bool enabled=false;
     bool initDone=false;
 
@@ -31,19 +33,19 @@ class FaeryGlitter: public Usermod
 
         int i;
 
-        DEBUG_PRINT("GLITTER LOOP: sparkles: ");
+ //       DEBUG_PRINT("GLITTER LOOP: sparkles: ");
         if(m>=nextSparkle) {
           int len = strip.getLengthTotal();
 
           for(i=0;i<sparkleNumber;i++) {
             sparkle[i] = hw_random16(len);
-            DEBUG_PRINT(sparkle[i]);
-            DEBUG_PRINT(", ");
+//            DEBUG_PRINT(sparkle[i]);
+//            DEBUG_PRINT(", ");
           }
           nextSparkle = m+sparkleInterval;
           scount=1;
         }
-        DEBUG_PRINTLN(".");
+//        DEBUG_PRINTLN(".");
         next= m+sparkleDuration;
         strip.show();
       }
@@ -54,7 +56,7 @@ class FaeryGlitter: public Usermod
 
         if(enabled && scount) {
           for(i=0; i<sparkleNumber; i++) {
-            strip.setPixelColor(sparkle[i], FGWHITE);
+            strip.setPixelColor(sparkle[i], sparkleColor);
           }
           scount--;  
         }
@@ -95,7 +97,7 @@ class FaeryGlitter: public Usermod
         uiDomString += sparkleDuration;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
 
-        uiDomString += F("<input type=\"number\" step=\"any\" class=\"xxl\" value=");
+        uiDomString += F("<input type=\"number\" name=\"duration\" step=\"any\" class=\"xxl\" value=");
         uiDomString += sparkleDuration;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleDuration:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
@@ -128,7 +130,20 @@ class FaeryGlitter: public Usermod
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleInterval:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
 
+      infoArr = user.createNestedArray(F("Sparkle Color"));
+        uiDomString = F("<input class=\"xxl\" type=color onchange=\"requestJson({");
+        uiDomString += FPSTR(_name);
+        uiDomString += F(":{");
+        uiDomString += FPSTR(_color);
+        uiDomString += F(":this.value}});\" value=");
 
+        {
+          char sBuf[10] = "#";
+          sprintf(sBuf+1, "%06x", sparkleColor & 0xFFFFFF);
+          uiDomString += sBuf;
+        }
+        uiDomString += F(" />"); //<output class=\"sliderbubble\"></output>
+      infoArr.add(uiDomString);
 
   }
 
@@ -138,11 +153,15 @@ class FaeryGlitter: public Usermod
     JsonObject usermod = root[FPSTR(_name)];
     if (usermod.isNull()) {
       usermod = root.createNestedObject(FPSTR(_name));
-    }
+    };
+
+    char sBuf[10] = "#";
+    sprintf(sBuf+1, "%06x", sparkleColor);
     usermod["enabled"] = enabled;
     usermod["SparkleDuration"] = sparkleDuration;
     usermod["SparkleNumber"] = sparkleNumber;
     usermod["SparkleInterval"] = sparkleInterval;
+    usermod["SparkleColor"] = sBuf;
 
     DEBUG_PRINTLN(F("Did addToJsonState"));
   }
@@ -164,6 +183,13 @@ class FaeryGlitter: public Usermod
         }
         if (usermod[FPSTR(_interval)].is<int>()) {
           sparkleInterval = max(100, min( 10000, usermod[FPSTR(_interval)].as<int>() ));
+        }
+
+        const char* tmp = usermod[FPSTR(_color)].as<const char*>();
+        if(tmp && strlen(tmp)>1) {
+          DEBUG_PRINTLN(tmp);
+          DEBUG_PRINTLN(strlen(tmp));
+          sparkleColor = strtol(usermod[FPSTR(_color)].as<const char*>()+1, NULL, 16);
         }
       }
     }
@@ -200,6 +226,7 @@ const char FaeryGlitter::_enabled[] PROGMEM = "enabled";
 const char FaeryGlitter::_duration[] PROGMEM = "sparkleDuration";
 const char FaeryGlitter::_count[] PROGMEM = "sparkleNumber";
 const char FaeryGlitter::_interval[] PROGMEM = "sparkleInterval";
+const char FaeryGlitter::_color[] PROGMEM = "sparkleColor";
 
 static FaeryGlitter fg_module;
 REGISTER_USERMOD(fg_module);
