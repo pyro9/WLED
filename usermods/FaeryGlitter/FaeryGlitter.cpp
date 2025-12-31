@@ -145,7 +145,7 @@ class FaeryGlitter: public Usermod
         uiDomString += sparkleInterval;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
 
-        uiDomString += F("<input type=\"number\" class=\"xxl\" value=");
+        uiDomString += F("<input type=\"number\" class=\"xxl\" style=\"width: 70px\" value=");
         uiDomString += sparkleInterval;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleInterval:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
