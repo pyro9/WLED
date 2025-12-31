@@ -23,6 +23,7 @@ class FaeryGlitter: public Usermod
     unsigned long nextSparkle;
     uint16_t threshold = 1<<15;
 //   uint16_t debug_overlays=0;
+    uint8_t triggerFrames=0;
   public:
     uint32_t sparkleColor=0xffffffff;   // default full WRGB white
     bool enabled=false;
@@ -48,7 +49,7 @@ class FaeryGlitter: public Usermod
         }
 
         next= m+sparkleDuration;
-        if(threshold || scount)
+        if(threshold || scount || triggerFrames)
           strip.show();
       }
 
@@ -72,14 +73,18 @@ class FaeryGlitter: public Usermod
           if (UsermodManager::getUMData(&um_data, USERMOD_ID_AUDIOREACTIVE)) {
               uint16_t *vol = (uint16_t *) um_data->u_data[1];  // volumeRaw
               if( *vol >= threshold) {
-                  int len = strip.getLengthTotal();
-                  for(i=0; i<len/4; i++) {
-                      strip.setPixelColor(hw_random16(len), sparkleColor);
-                  }
+                triggerFrames++;
               }
           }
         }
 
+        if(triggerFrames) {
+          triggerFrames--;
+          int len = strip.getLengthTotal();
+          for(i=0; i<len/4; i++) {
+            strip.setPixelColor(hw_random16(len), sparkleColor);
+          }
+        }
     }
 
     void setup(void) override 
@@ -165,7 +170,7 @@ class FaeryGlitter: public Usermod
         uiDomString += F(" />"); //<output class=\"sliderbubble\"></output>
       infoArr.add(uiDomString);
 
-        infoArr = user.createNestedArray(F("Sparkle Threshold"));
+      infoArr = user.createNestedArray(F("Sparkle Threshold"));
         uiDomString = F("<div class=\"slider\"><div class=\"sliderwrap il\"><input class=\"noslide\" onchange=\"requestJson({");
         uiDomString += FPSTR(_name);
         uiDomString += F(":{");
@@ -177,6 +182,11 @@ class FaeryGlitter: public Usermod
         uiDomString += F("<input type=\"number\" class=\"xxl\" value=");
         uiDomString += threshold;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{threshold:parseInt(this.value)}})\" />");
+      infoArr.add(uiDomString);
+
+      // this may be a sort of abuse of the interface. Add a button that causes the current values to be configured.
+      infoArr = user.createNestedArray(F("Configuration"));
+        uiDomString = F("<INPUT value=\"save\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{save:true}})\" />");
       infoArr.add(uiDomString);
 
   }
@@ -192,11 +202,13 @@ class FaeryGlitter: public Usermod
     char sBuf[10] = "#";
     sprintf(sBuf+1, "%06x", sparkleColor);
     usermod["enabled"] = enabled;
-    usermod["SparkleDuration"] = sparkleDuration;
-    usermod["SparkleNumber"] = sparkleNumber;
-    usermod["SparkleInterval"] = sparkleInterval;
-    usermod["SparkleColor"] = sBuf;
+    usermod["sparkleDuration"] = sparkleDuration;
+    usermod["sparkleNumber"] = sparkleNumber;
+    usermod["sparkleInterval"] = sparkleInterval;
+    usermod["sparkleColor"] = sBuf;
     usermod["threshold"] = threshold;
+    usermod["save"] = 0;
+    usermod["trigger"] = triggerFrames;
 
     DEBUG_PRINTLN(F("Did addToJsonState"));
   }
@@ -228,6 +240,13 @@ class FaeryGlitter: public Usermod
         }
         if (usermod[FPSTR(_threshold)].is<int>()) {
           threshold = max(1, min( 1<<15, usermod[FPSTR(_threshold)].as<int>() ));
+        }
+        if (usermod["save"].is<bool>()) {
+            configNeedsWrite=true;      // set global configNeedsWrite rather than attempting it direstly.
+        }
+
+        if (usermod["trigger"].is<int>()) {
+            triggerFrames= usermod["trigger"].as<int>();
         }
       }
     }
