@@ -131,7 +131,7 @@ class FaeryGlitter: public Usermod
         uiDomString += sparkleNumber;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
 
-        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += F("<input type=\"number\" class=\"xxl\" value=");
         uiDomString += sparkleNumber;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleNumber:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
@@ -145,7 +145,7 @@ class FaeryGlitter: public Usermod
         uiDomString += sparkleInterval;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
 
-        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += F("<input type=\"number\" class=\"xxl\" value=");
         uiDomString += sparkleInterval;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{sparkleInterval:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
@@ -174,7 +174,7 @@ class FaeryGlitter: public Usermod
         uiDomString += threshold;
         uiDomString += F(" /><div class=\"sliderdisplay\"></div></div></div>"); //<output class=\"sliderbubble\"></output>
 
-        uiDomString += F("<input class=\"xxl\" value=");
+        uiDomString += F("<input type=\"number\" class=\"xxl\" value=");
         uiDomString += threshold;
         uiDomString += F(" onChange=\"requestJson({FaeryGlitter:{threshold:parseInt(this.value)}})\" />");
       infoArr.add(uiDomString);
