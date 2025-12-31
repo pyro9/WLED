@@ -189,6 +189,9 @@ class FaeryGlitter: public Usermod
         uiDomString = F("<INPUT value=\"save\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{save:true}})\" />");
       infoArr.add(uiDomString);
 
+      infoArr = user.createNestedArray(F("Trigger"));
+        uiDomString = F("<INPUT value=\"trigget\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{trigger:40}})\" />");
+      infoArr.add(uiDomString);
   }
 
   void addToJsonState(JsonObject& root) override
