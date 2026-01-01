@@ -14,6 +14,10 @@ class FaeryGlitter: public Usermod
     static const char _color[];
     static const char _threshold[];
 
+    bool lightning;
+    bool lightning_brite=false;
+    uint8_t lightningCycles = 0;
+    uint8_t lightningCycleCount=0;
     uint16_t sparkle[MAXSPARKLE];
     uint8_t sparkleNumber=10;
     uint8_t scount=0;
@@ -49,7 +53,7 @@ class FaeryGlitter: public Usermod
         }
 
         next= m+sparkleDuration;
-        if(threshold || scount || triggerFrames)
+        if(threshold || scount || triggerFrames || lightningCycleCount)
           strip.show();
       }
 
@@ -84,6 +88,34 @@ class FaeryGlitter: public Usermod
           for(i=0; i<len/4; i++) {
             strip.setPixelColor(hw_random16(len), sparkleColor);
           }
+        }
+
+        if(lightningCycleCount) {
+            DEBUG_PRINT("Lightning: ");
+            DEBUG_PRINT( lightningCycleCount);
+            DEBUG_PRINT(" ");
+            DEBUG_PRINT( lightningCycles);
+            DEBUG_PRINT(" ");
+
+            DEBUG_PRINTLN( lightning_brite ? "1":"0");
+
+            int len = strip.getLengthTotal();
+
+            if (lightning_brite) {
+                for(i=0; i<len; i++) {
+                    strip.setPixelColor(i, sparkleColor);
+                }
+                if(!--lightningCycles) {
+                    lightning_brite=false;
+                    lightningCycles=5;
+                }
+            } else {
+                if(!--lightningCycles) {
+                    lightningCycleCount--;
+                    lightningCycles=2;
+                    lightning_brite=true;
+                }
+            }
         }
     }
 
@@ -250,6 +282,15 @@ class FaeryGlitter: public Usermod
 
         if (usermod["trigger"].is<int>()) {
             triggerFrames= usermod["trigger"].as<int>();
+        }
+
+        if (usermod["triggerLightning"].is<int>()) {
+            if(usermod["triggerLightning"].as<int>()) {
+                DEBUG_PRINTLN("triggerLightning");
+                lightning_brite=true;
+                lightningCycleCount=5;
+                lightningCycles=10;
+            }
         }
       }
     }
