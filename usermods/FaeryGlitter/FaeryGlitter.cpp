@@ -222,7 +222,7 @@ class FaeryGlitter: public Usermod
       infoArr.add(uiDomString);
 
       infoArr = user.createNestedArray(F("Trigger"));
-        uiDomString = F("<INPUT value=\"trigget\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{trigger:40}})\" />");
+        uiDomString = F("<INPUT value=\"trigger\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{trigger:40}})\" />");
       infoArr.add(uiDomString);
   }
 
