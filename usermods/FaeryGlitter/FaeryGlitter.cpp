@@ -91,31 +91,23 @@ class FaeryGlitter: public Usermod
         }
 
         if(lightningCycleCount) {
-            DEBUG_PRINT("Lightning: ");
-            DEBUG_PRINT( lightningCycleCount);
-            DEBUG_PRINT(" ");
-            DEBUG_PRINT( lightningCycles);
-            DEBUG_PRINT(" ");
+          int len = strip.getLengthTotal();
 
-            DEBUG_PRINTLN( lightning_brite ? "1":"0");
-
-            int len = strip.getLengthTotal();
-
-            if (lightning_brite) {
-                for(i=0; i<len; i++) {
-                    strip.setPixelColor(i, sparkleColor);
-                }
-                if(!--lightningCycles) {
-                    lightning_brite=false;
-                    lightningCycles=5;
-                }
-            } else {
-                if(!--lightningCycles) {
-                    lightningCycleCount--;
-                    lightningCycles=2;
-                    lightning_brite=true;
-                }
+          if (lightning_brite) {
+            for(i=0; i<len; i++) {
+              strip.setPixelColor(i, sparkleColor);
             }
+            if(!--lightningCycles) {
+              lightning_brite=false;
+              lightningCycles=5;
+            }
+          } else {
+            if(!--lightningCycles) {
+              lightningCycleCount--;
+              lightningCycles=2;
+              lightning_brite=true;
+            }
+          }
         }
     }
 
@@ -223,6 +215,10 @@ class FaeryGlitter: public Usermod
 
       infoArr = user.createNestedArray(F("Trigger"));
         uiDomString = F("<INPUT value=\"trigger\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{trigger:40}})\" />");
+      infoArr.add(uiDomString);
+
+      infoArr = user.createNestedArray(F("triggerLightning"));
+        uiDomString = F("<INPUT value=\"triggerLightning\" type=\"button\" class=\"btn ibtn\" onclick=\"requestJson({FaeryGlitter:{triggerLightning:1}})\" />");
       infoArr.add(uiDomString);
   }
 
