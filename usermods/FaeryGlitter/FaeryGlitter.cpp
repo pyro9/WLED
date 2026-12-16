@@ -265,28 +265,23 @@ class FaeryGlitter: public Usermod
 
         const char* tmp = usermod[FPSTR(_color)].as<const char*>();
         if(tmp && strlen(tmp)>1) {
-          DEBUG_PRINTLN(tmp);
-          DEBUG_PRINTLN(strlen(tmp));
           sparkleColor = strtol(usermod[FPSTR(_color)].as<const char*>()+1, NULL, 16);
         }
         if (usermod[FPSTR(_threshold)].is<int>()) {
           threshold = max(1, min( 1<<15, usermod[FPSTR(_threshold)].as<int>() ));
         }
-        if (usermod["save"].is<bool>()) {
+        if (usermod[F("save")].is<bool>()) {
             configNeedsWrite=true;      // set global configNeedsWrite rather than attempting it direstly.
         }
 
-        if (usermod["trigger"].is<int>()) {
-            triggerFrames= usermod["trigger"].as<int>();
+        if (usermod[F("trigger")].is<int>()) {
+            triggerFrames= usermod[F("trigger")].as<int>();
         }
 
-        if (usermod["triggerLightning"].is<int>()) {
-            if(usermod["triggerLightning"].as<int>()) {
-                DEBUG_PRINTLN("triggerLightning");
-                lightning_brite=true;
-                lightningCycleCount=5;
-                lightningCycles=10;
-            }
+        if (usermod[F("triggerLightning")].is<int>()) {
+          lightning_brite=true;
+          lightningCycles=10;
+          lightningCycleCount= min(255,5 * max(0,usermod[F("triggerLightning")].as<int>()));
         }
       }
     }
